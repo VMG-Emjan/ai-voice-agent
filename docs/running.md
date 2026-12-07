@@ -26,6 +26,8 @@ PIPER_VOICE_MODEL=models/en_US-amy-medium.onnx python scripts/run_voice_demo.py 
 # PowerShell:
 $env:PIPER_VOICE_MODEL="models/en_US-amy-medium.onnx"; python scripts/run_voice_demo.py --record artifacts/level-b
 ```
+PyAV 19.0 rejects the `metadata_errors` argument that faster-whisper 1.2.1 passes, so the `voice` extra
+pins `av<16` (15.1 tested).
 Produces `artifacts/level-b/transcript.md`, `session.jsonl`, per-turn `.wav` files,
 `run-metadata.json`, and `checksums.sha256`. Re-verify with
 `python scripts/verify_artifacts.py artifacts/level-b`.

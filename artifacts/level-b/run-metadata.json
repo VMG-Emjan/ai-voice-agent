@@ -1,9 +1,9 @@
 {
   "level": "B",
-  "generated_at_utc": "2026-07-06T11:08:49.851937+00:00",
-  "git_commit": "e394b0ecbfe70ac3b4bf9f26dd552482346af49b",
+  "generated_at_utc": "2026-12-07T10:55:26.831657+00:00",
+  "git_commit": "2ae70a4da0f0e10cbcfbcbe6cf87959b507d3605",
   "command": "python scripts/run_voice_demo.py --record artifacts/level-b",
-  "python": "3.11.9",
+  "python": "3.12.10",
   "nlu_mode": "deterministic",
   "components": {
     "stt": "faster-whisper:base",

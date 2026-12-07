@@ -37,7 +37,7 @@ This is a **POC**, not a production system. Every claim is backed by a command y
 | Deterministic NLU + dialog + tools | Verified by the test suite |
 | Booking to `appointments.json` with a double-booking guard | Verified |
 | Call routing decision (simulation, not a real transfer) | Verified |
-| Local voice pipeline (synthetic audio) | Recorded evidence in `artifacts/level-b/` |
+| Local voice pipeline (synthetic audio) | Recorded evidence in `artifacts/level-b/`, run reaches `booked` |
 | Local-LLM NLU, live LiveKit room, Vapi / Retell | Unverified or schema-validated only |
 
 The full table with evidence paths and the honesty note: [what is actually verified](docs/verification.md).
@@ -87,11 +87,10 @@ checksums are produced: [verification](docs/verification.md#how-the-evidence-is-
 ## Known limitations
 
 - Live microphone, VAD barge-in and a live LiveKit room were not run.
-- Level-B input audio is synthetic (Piper), not a human microphone. The committed Level-B transcript was
-  recorded **before** a parser fix and does not reach a booking: speech-to-text wrote "at 3 PM" as "at 3 p.m."
-  and the time parser did not read the dotted form, so the agent kept asking for the time. The parser now reads
-  "p.m." / "a.m."; `tests/test_dialog.py::test_booking_with_stt_transcript_reaches_booked` replays the exact STT
-  lines of that transcript and reaches `booked`. The Level-B audio run itself has not been re-recorded yet.
+- Level-B input audio is synthetic (Piper), not a human microphone. The committed Level-B run (re-recorded
+  2026-12-07) reaches `booked`. In that run Whisper wrote "3 PM" as "3pm"; an earlier run wrote "3 p.m.",
+  which the time parser could not read until a fix. That dotted case is covered by
+  `tests/test_dialog.py::test_booking_with_stt_transcript_reaches_booked`.
 - Vapi / Retell configs are schema-valid but undeployed; not production-hardened.
 
 ## Documentation

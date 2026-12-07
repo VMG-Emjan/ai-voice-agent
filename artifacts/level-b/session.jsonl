@@ -1,15 +1,18 @@
-{"ts": 1783336127.101, "event": "stt", "turn": 0, "expected": "I would like to book an appointment", "recognized": "I would like to book an appointment.", "model": "faster-whisper:base"}
-{"ts": 1783336127.104, "event": "nlu", "input": "I would like to book an appointment.", "result": {"intent": "book_appointment", "slots": {"date": null, "time": null, "name": null, "department": null}, "confidence": 0.85}}
-{"ts": 1783336127.203, "event": "tts", "turn": 0, "text": "Sure — what name is the appointment under?", "wav": "turn00_bot.wav"}
-{"ts": 1783336127.704, "event": "stt", "turn": 1, "expected": "My name is John Smith", "recognized": "My name is John Smith.", "model": "faster-whisper:base"}
-{"ts": 1783336127.704, "event": "nlu", "input": "My name is John Smith.", "result": {"intent": "unknown", "slots": {"date": null, "time": null, "name": "John Smith", "department": null}, "confidence": 0.0}}
-{"ts": 1783336127.927, "event": "tts", "turn": 1, "text": "What day would you like? (e.g. tomorrow, or 2026-07-12)", "wav": "turn01_bot.wav"}
-{"ts": 1783336128.553, "event": "stt", "turn": 2, "expected": "on 2026-07-12", "recognized": "on 2026-07-12.", "model": "faster-whisper:base"}
-{"ts": 1783336128.554, "event": "nlu", "input": "on 2026-07-12.", "result": {"intent": "book_appointment", "slots": {"date": "2026-07-12", "time": null, "name": null, "department": null}, "confidence": 0.5}}
-{"ts": 1783336128.684, "event": "tts", "turn": 2, "text": "What time works for you? (e.g. 14:30)", "wav": "turn02_bot.wav"}
-{"ts": 1783336129.162, "event": "stt", "turn": 3, "expected": "at 3 PM", "recognized": "at 3 p.m.", "model": "faster-whisper:base"}
-{"ts": 1783336129.162, "event": "nlu", "input": "at 3 p.m.", "result": {"intent": "unknown", "slots": {"date": null, "time": null, "name": null, "department": null}, "confidence": 0.0}}
-{"ts": 1783336129.286, "event": "tts", "turn": 3, "text": "What time works for you? (e.g. 14:30)", "wav": "turn03_bot.wav"}
-{"ts": 1783336129.726, "event": "stt", "turn": 4, "expected": "yes", "recognized": "Yes.", "model": "faster-whisper:base"}
-{"ts": 1783336129.727, "event": "nlu", "input": "Yes.", "result": {"intent": "unknown", "slots": {"date": null, "time": null, "name": null, "department": null}, "confidence": 0.0}}
-{"ts": 1783336129.851, "event": "tts", "turn": 4, "text": "What time works for you? (e.g. 14:30)", "wav": "turn04_bot.wav"}
+{"ts": 1796640919.19, "event": "stt", "turn": 0, "expected": "I would like to book an appointment", "recognized": "I would like to book an appointment.", "model": "faster-whisper:base"}
+{"ts": 1796640919.191, "event": "nlu", "input": "I would like to book an appointment.", "result": {"intent": "book_appointment", "slots": {"date": null, "time": null, "name": null, "department": null}, "confidence": 0.85}}
+{"ts": 1796640919.291, "event": "tts", "turn": 0, "text": "Sure — what name is the appointment under?", "wav": "turn00_bot.wav"}
+{"ts": 1796640920.714, "event": "stt", "turn": 1, "expected": "My name is John Smith", "recognized": "My name is John Smith.", "model": "faster-whisper:base"}
+{"ts": 1796640920.715, "event": "nlu", "input": "My name is John Smith.", "result": {"intent": "unknown", "slots": {"date": null, "time": null, "name": "John Smith", "department": null}, "confidence": 0.0}}
+{"ts": 1796640921.044, "event": "tts", "turn": 1, "text": "What day would you like? (e.g. tomorrow, or 2026-07-12)", "wav": "turn01_bot.wav"}
+{"ts": 1796640922.702, "event": "stt", "turn": 2, "expected": "on 2026-07-12", "recognized": "On 2026-07-12.", "model": "faster-whisper:base"}
+{"ts": 1796640922.702, "event": "nlu", "input": "On 2026-07-12.", "result": {"intent": "book_appointment", "slots": {"date": "2026-07-12", "time": null, "name": null, "department": null}, "confidence": 0.5}}
+{"ts": 1796640923.042, "event": "tts", "turn": 2, "text": "What time works for you? (e.g. 14:30)", "wav": "turn02_bot.wav"}
+{"ts": 1796640924.573, "event": "stt", "turn": 3, "expected": "at 3 PM", "recognized": "at 3pm", "model": "faster-whisper:base"}
+{"ts": 1796640924.573, "event": "nlu", "input": "at 3pm", "result": {"intent": "book_appointment", "slots": {"date": null, "time": "15:00", "name": null, "department": null}, "confidence": 0.5}}
+{"ts": 1796640924.584, "event": "tool", "name": "check_availability", "result": {"date": "2026-07-12", "free": ["10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30"], "blocked": ["09:00", "09:30", "10:00", "14:00"]}}
+{"ts": 1796640925.115, "event": "tts", "turn": 3, "text": "Confirm: booking for John Smith on 2026-07-12 at 15:00. Shall I book it? (yes/no)", "wav": "turn03_bot.wav"}
+{"ts": 1796640926.39, "event": "stt", "turn": 4, "expected": "yes", "recognized": "Yes.", "model": "faster-whisper:base"}
+{"ts": 1796640926.39, "event": "nlu", "input": "Yes.", "result": {"intent": "unknown", "slots": {"date": null, "time": null, "name": null, "department": null}, "confidence": 0.0}}
+{"ts": 1796640926.392, "event": "tool", "name": "book_slot", "ok": true, "result": {"name": "John Smith", "datetime": "2026-07-12T15:00", "department": null}}
+{"ts": 1796640926.392, "event": "state", "state": "booked", "slots": {"date": "2026-07-12", "time": "15:00", "name": "John Smith", "department": null}}
+{"ts": 1796640926.831, "event": "tts", "turn": 4, "text": "Done. John Smith, you're booked for 2026-07-12 at 15:00.", "wav": "turn04_bot.wav"}

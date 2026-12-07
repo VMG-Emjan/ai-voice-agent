@@ -9,7 +9,7 @@
 | Deterministic NLU + dialog + tools (60 tests) | ✅ Verified | `pytest -q`, `tests/` |
 | Booking writes to `appointments.json`, double-booking guarded | ✅ Verified | `tests/test_tools_storage.py`, `artifacts/level-a/booking/` |
 | Call routing decision (labeled as simulation) | ✅ Verified | `artifacts/level-a/routing/` |
-| **Local voice pipeline**: real STT → dialog → real TTS | ⚠️ Partial (synthetic audio) | `artifacts/level-b/` (transcript + 10 wavs + hashes). STT and TTS ran for real, but this recording stops before the booking: the time parser did not read "3 p.m.". Fixed since; the same STT lines now reach `booked` in `tests/test_dialog.py`. Re-recording pending. |
+| **Local voice pipeline**: real STT → dialog → tool → real TTS → booked | ✅ Verified (synthetic audio) | `artifacts/level-b/` (transcript + 10 wavs + hashes), re-recorded 2026-12-07 with faster-whisper 1.2.1, piper-tts 1.9.0, PyAV 15.1. A previous recording stopped before the booking because Whisper wrote "3 p.m." and the time parser did not read it; that case is now a regression test in `tests/test_dialog.py`. |
 | Local-LLM NLU (Ollama, OpenAI-compatible) | ⚠️ Unverified | code in `providers/openai_compatible.py`; needs `ollama serve` |
 | Live microphone + VAD barge-in + LiveKit room | ⚠️ Unverified | opt-in code in `providers/livekit/agent.py` |
 | Vapi / Retell config | 🧩 Schema-validated only | `tests/test_provider_configs.py`; not deployed |
