@@ -36,6 +36,7 @@ _HOUR_WORDS = {
 
 _AFTERNOON_MARKERS = ("pm", "öğleden sonra", "ogleden sonra", "afternoon", "akşam", "aksam")
 _MORNING_MARKERS = ("am", "sabah", "öğleden önce", "ogleden once", "morning")
+_DOTTED_MERIDIEM = re.compile(r"\b([ap])\.\s?m\b\.?")
 
 
 def normalize_date(text: str, now: datetime) -> str | None:
@@ -77,7 +78,8 @@ def normalize_date(text: str, now: datetime) -> str | None:
 
 def normalize_time(text: str) -> str | None:
     """Return 'HH:MM' (24h) or None if ambiguous/absent."""
-    t = text.lower().strip()
+    # STT writes meridiems with dots ("at 3 p.m."); fold "p.m." / "a. m." into "pm" / "am".
+    t = _DOTTED_MERIDIEM.sub(r"\1m", text.lower().strip())
     pm = any(mk in t for mk in _AFTERNOON_MARKERS)
     am = any(mk in t for mk in _MORNING_MARKERS)
 

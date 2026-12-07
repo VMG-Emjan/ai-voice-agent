@@ -10,7 +10,7 @@ A **$0, verifiable** voice-agent proof: a provider-agnostic **NLU → dialog →
 wrapped in a real local speech pipeline (faster-whisper STT + Piper TTS) and adapters for LiveKit, Vapi and Retell.
 
 [![ci](https://img.shields.io/github/actions/workflow/status/VMG-Emjan/ai-voice-agent/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/VMG-Emjan/ai-voice-agent/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-53%20passed-2ea44f?style=flat-square)](#quality)
+[![Tests](https://img.shields.io/badge/tests-60%20passed-2ea44f?style=flat-square)](#quality)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
@@ -22,9 +22,9 @@ wrapped in a real local speech pipeline (faster-whisper STT + Piper TTS) and ada
 
 <sub>The LLM only proposes structured intent/slots; the state machine validates them and decides which tool to call.</sub>
 
-<img src="docs/assets/readme/screen-pytest.jpg" alt="Terminal: pytest -q gives 53 passed in 0.35 s." width="800" />
+<img src="docs/assets/readme/screen-pytest.jpg" alt="Terminal: pytest -q gives 60 passed." width="800" />
 
-<sub>Real output of `pytest -q` (Windows, Python venv). The suite has grown from the 46 tests named in older text to 53.</sub>
+<sub>Real output of `pytest -q` (Windows, Python venv). The suite has grown from the 46 tests named in older text to 60.</sub>
 
 </div>
 
@@ -77,7 +77,7 @@ checksums are produced: [verification](docs/verification.md#how-the-evidence-is-
 
 ## Quality
 
-- `pytest -q`: 53 passed, run for this README.
+- `pytest -q`: 60 passed, run for this README.
 - GitHub Actions workflow [`ci.yml`](.github/workflows/ci.yml); latest run on `main` green.
 
 <img src="docs/assets/readme/screen-ci.jpg" alt="GitHub Actions run page of this repo with the job green." width="800" />
@@ -87,8 +87,11 @@ checksums are produced: [verification](docs/verification.md#how-the-evidence-is-
 ## Known limitations
 
 - Live microphone, VAD barge-in and a live LiveKit room were not run.
-- Level-B input audio is synthetic (Piper), not a human microphone. In the committed Level-B transcript the
-  dialog does not reach a booking: after "at 3 PM" is heard as "at 3 p.m." the agent keeps asking for the time.
+- Level-B input audio is synthetic (Piper), not a human microphone. The committed Level-B transcript was
+  recorded **before** a parser fix and does not reach a booking: speech-to-text wrote "at 3 PM" as "at 3 p.m."
+  and the time parser did not read the dotted form, so the agent kept asking for the time. The parser now reads
+  "p.m." / "a.m."; `tests/test_dialog.py::test_booking_with_stt_transcript_reaches_booked` replays the exact STT
+  lines of that transcript and reaches `booked`. The Level-B audio run itself has not been re-recorded yet.
 - Vapi / Retell configs are schema-valid but undeployed; not production-hardened.
 
 ## Documentation

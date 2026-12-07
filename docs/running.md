@@ -7,7 +7,7 @@
 ### Level-A — deterministic core (no keys, no network)
 ```bash
 pip install -e ".[dev]"
-pytest -q                                   # 46 tests
+pytest -q                                   # 60 tests
 python -m voice_agent.cli --nlu deterministic
 # reproduce the recorded evidence:
 python scripts/run_text_demo.py --scenario booking --record artifacts/level-a

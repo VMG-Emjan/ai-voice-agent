@@ -122,6 +122,21 @@ def test_turkish_booking_preserves_characters(agent, appointments_file):
     assert read_appointments(appointments_file)[0]["name"] == "Çağrı"
 
 
+def test_booking_with_stt_transcript_reaches_booked(agent, appointments_file):
+    # Exact "heard (STT)" lines from artifacts/level-b/transcript.md: faster-whisper
+    # writes "at 3 p.m." with dots. Before the fix the agent re-asked for the time forever.
+    r = drive(agent, [
+        "I would like to book an appointment.",
+        "My name is John Smith.",
+        "on 2026-07-12.",
+        "at 3 p.m.",
+    ])
+    assert r.state is DialogState.AWAITING_CONFIRMATION
+    r = agent.handle("Yes.")
+    assert r.state is DialogState.BOOKED
+    assert read_appointments(appointments_file)[0]["datetime"] == f"{DATE}T15:00"
+
+
 def test_gibberish_gives_safe_fallback(agent):
     r = agent.handle("asdf qwer zxcv")
     assert r.state is DialogState.IDLE

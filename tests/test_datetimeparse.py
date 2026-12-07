@@ -47,6 +47,22 @@ def test_normalize_time(text, expected):
     assert normalize_time(text) == expected
 
 
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        # Speech-to-text writes meridiems with dots (faster-whisper: "at 3 p.m.").
+        ("at 3 p.m.", "15:00"),
+        ("at 3 P.M.", "15:00"),
+        ("at 3 p.m", "15:00"),
+        ("at 9 a.m.", "09:00"),
+        ("at 12 a.m.", "00:00"),
+        ("3 p. m.", "15:00"),
+    ],
+)
+def test_normalize_time_dotted_meridiem(text, expected):
+    assert normalize_time(text) == expected
+
+
 @pytest.mark.parametrize("text", ["afternoon", "öğleden sonra", "sometime"])
 def test_time_ambiguous_returns_none(text):
     # Ambiguous phrasing must NOT be guessed; dialog will ask a clarifying question.
