@@ -1,104 +1,100 @@
+<div align="center">
+
+<img src="docs/assets/logo.svg" alt="Voice agent POC logo" width="120">
+
 # Voice / Conversational-AI POC — appointment booking + call routing
 
-[![ci](https://github.com/VMG-Emjan/Test/actions/workflows/ci.yml/badge.svg)](https://github.com/VMG-Emjan/Test/actions/workflows/ci.yml)
+**The model proposes, the state machine decides, the tool confirms.**
 
-A **$0, verifiable** voice-agent proof: a provider-agnostic **NLU → dialog → tool →
-confirmation** core for two receptionist tasks — **booking appointments** and
-**routing calls** to a department — wrapped in a **real local speech pipeline**
-(faster-whisper STT + Piper TTS) and adapters for **LiveKit** (primary),
-**Vapi**, and **Retell**.
+A **$0, verifiable** voice-agent proof: a provider-agnostic **NLU → dialog → tool → confirmation** core for booking appointments and routing calls,<br />
+wrapped in a real local speech pipeline (faster-whisper STT + Piper TTS) and adapters for LiveKit, Vapi and Retell.
 
-This is a **POC**, not a production system. Every claim below is backed by a command
-you can re-run; nothing is a mockup.
+[![ci](https://img.shields.io/github/actions/workflow/status/VMG-Emjan/ai-voice-agent/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/VMG-Emjan/ai-voice-agent/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/tests-53%20passed-2ea44f?style=flat-square)](#quality)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
+[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
-## What is actually verified
+<a href="#get-started"><img alt="Get started" src="https://img.shields.io/badge/Get%20started-4493F8?style=for-the-badge" height="40"></a> <a href="docs/verification.md"><img alt="What is verified" src="https://img.shields.io/badge/What%20is%20verified-24292f?style=for-the-badge" height="40"></a> <a href="docs/architecture.md"><img alt="Architecture" src="https://img.shields.io/badge/Architecture-24292f?style=for-the-badge" height="40"></a>
 
-| Capability | Status | Evidence |
-|---|---|---|
-| Deterministic NLU + dialog + tools (46 tests) | ✅ Verified | `pytest -q`, `tests/` |
-| Booking writes to `appointments.json`, double-booking guarded | ✅ Verified | `tests/test_tools_storage.py`, `artifacts/level-a/booking/` |
-| Call routing decision (labeled as simulation) | ✅ Verified | `artifacts/level-a/routing/` |
-| **Local voice pipeline**: real STT → dialog → tool → real TTS → booked | ✅ Verified (synthetic audio) | `artifacts/level-b/` (transcript + 10 wavs + hashes) |
-| Local-LLM NLU (Ollama, OpenAI-compatible) | ⚠️ Unverified | code in `providers/openai_compatible.py`; needs `ollama serve` |
-| Live microphone + VAD barge-in + LiveKit room | ⚠️ Unverified | opt-in code in `providers/livekit/agent.py` |
-| Vapi / Retell config | 🧩 Schema-validated only | `tests/test_provider_configs.py`; not deployed |
+<br />
 
-> **Honesty note.** Level-B input audio is **synthetic** (Piper), not a human
-> microphone, so it proves the STT→…→TTS chain runs end to end but not live-mic
-> barge-in. The router returns a routing **decision** (simulation), not a real
-> telephony transfer. Unverified items are labeled, never dressed up.
+<img src="docs/assets/hero.svg" alt="Speech or text goes in through local faster-whisper STT, the dialog core turns intent and slots into a state machine decision with tools and explicit confirmation, and the reply comes back as text or Piper TTS, writing to appointments.json." width="1000" />
 
-## Architecture
+<sub>The LLM only proposes structured intent/slots; the state machine validates them and decides which tool to call.</sub>
 
-```mermaid
-flowchart LR
-    A[audio / text in] --> S[STT<br/>faster-whisper]
-    S --> N[NLU<br/>intent + slots]
-    N --> D[dialog state machine]
-    D --> T[tools:<br/>check_availability<br/>book_slot / route_call]
-    T --> C[explicit confirmation]
-    C --> R[text reply]
-    R --> V[TTS<br/>Piper]
-```
+<img src="docs/assets/readme/screen-pytest.jpg" alt="Terminal: pytest -q gives 53 passed in 0.35 s." width="800" />
 
-The LLM only **proposes** structured intent/slots; the state machine validates them
-and decides which tool to call. The LLM never writes files or invents availability.
+<sub>Real output of `pytest -q` (Windows, Python venv). The suite has grown from the 46 tests named in older text to 53.</sub>
 
-## Run it
+</div>
 
-### Level-A — deterministic core (no keys, no network)
+This is a **POC**, not a production system. Every claim is backed by a command you can re-run; nothing is a mockup.
+
+## What it does
+
+| Capability | Status |
+|---|---|
+| Deterministic NLU + dialog + tools | Verified by the test suite |
+| Booking to `appointments.json` with a double-booking guard | Verified |
+| Call routing decision (simulation, not a real transfer) | Verified |
+| Local voice pipeline (synthetic audio) | Recorded evidence in `artifacts/level-b/` |
+| Local-LLM NLU, live LiveKit room, Vapi / Retell | Unverified or schema-validated only |
+
+The full table with evidence paths and the honesty note: [what is actually verified](docs/verification.md).
+
+## Get started
+
 ```bash
 pip install -e ".[dev]"
-pytest -q                                   # 46 tests
+pytest -q
 python -m voice_agent.cli --nlu deterministic
-# reproduce the recorded evidence:
-python scripts/run_text_demo.py --scenario booking --record artifacts/level-a
-python scripts/verify_artifacts.py artifacts/level-a
-```
-PowerShell is identical (`pip`, `python`, `pytest` on PATH).
-
-### Level-B — real local voice pipeline (synthetic audio)
-```bash
-pip install -e ".[voice]"
-python -m piper.download_voices en_US-amy-medium --download-dir models
-# bash:
-PIPER_VOICE_MODEL=models/en_US-amy-medium.onnx python scripts/run_voice_demo.py --record artifacts/level-b
-```
-```powershell
-# PowerShell:
-$env:PIPER_VOICE_MODEL="models/en_US-amy-medium.onnx"; python scripts/run_voice_demo.py --record artifacts/level-b
-```
-Produces `artifacts/level-b/transcript.md`, `session.jsonl`, per-turn `.wav` files,
-`run-metadata.json`, and `checksums.sha256`. Re-verify with
-`python scripts/verify_artifacts.py artifacts/level-b`.
-
-### Local-LLM NLU (optional)
-```bash
-ollama serve && ollama pull llama3.2:1b
-pip install -e ".[llm]"
-python -m voice_agent.cli --nlu local-llm
 ```
 
-### Live LiveKit room (opt-in) / Vapi / Retell
-See `providers/livekit/`, `providers/vapi/`, `providers/retell/`. These need
-provider accounts/keys and — for phone calls — paid numbers, so they are **off by
-default** and labeled Unverified.
+Level-A, Level-B voice pipeline, local LLM and provider adapters: [run it](docs/running.md).
 
-## How the evidence is produced
-Transcripts and logs are **never hand-written**. `scripts/run_*_demo.py` drive the
-real agent, capture the structured event log, and write `run-metadata.json` (git SHA,
-command, component versions) plus `checksums.sha256`. `scripts/verify_artifacts.py`
-recomputes the hashes so anyone can confirm the committed evidence was not edited
-after the run. CI green means code/test health — it is **not** a substitute for the
-voice evidence.
+## Showcases
 
-## Privacy & demo data
-No secrets or real customer data in the repo. `.env` and model weights are
-gitignored. All demo names (John Smith, Çağrı, …) are synthetic test data.
+### Book an appointment, with a clash
 
-## Limitations
-- Live microphone capture + VAD barge-in + a live LiveKit room: **not run here**.
-- Level-B input is synthetic TTS audio; spoken numerics can transcribe oddly
-  (e.g. "15:00" → "$1500"), so demo phrasing uses forms that round-trip cleanly.
-- Vapi/Retell configs are schema-valid but undeployed.
-- Not production-hardened (no auth, rate limiting, or real calendar backend).
+<img src="docs/assets/readme/booking.svg" alt="A text dialog: the caller asks for 14:00 on 2026-07-12, the agent says it is taken and offers 13:30, 14:30 and 13:00, the caller picks 15:00, confirms, and the booking is made." width="800" />
+
+<img src="docs/assets/readme/screen-booking.jpg" alt="Terminal: the transcript just recorded by run_text_demo.py for the booking scenario, ending with the booking confirmed for 15:00 and final state booked." width="800" />
+
+<sub>Real transcript written by `python scripts/run_text_demo.py --scenario booking` for this README (recorded to a temporary folder). John Smith is synthetic demo data.</sub>
+
+### Evidence nobody hand-wrote
+
+<img src="docs/assets/readme/evidence.svg" alt="artifacts/level-b holds the transcript, event log, run metadata, ten wav files and checksums; verify_artifacts.py recomputes the hashes." width="800" />
+
+<img src="docs/assets/readme/screen-verify.jpg" alt="Terminal: verify_artifacts.py on artifacts/level-b prints OK for the transcript, session log, metadata and every audio file." width="800" />
+
+<sub>Real output of `python scripts/verify_artifacts.py artifacts/level-b`: the committed evidence matches its checksums.</sub>
+
+## How it works
+
+Pipeline diagram and limitations: [architecture](docs/architecture.md). How transcripts, logs and
+checksums are produced: [verification](docs/verification.md#how-the-evidence-is-produced).
+
+## Quality
+
+- `pytest -q`: 53 passed, run for this README.
+- GitHub Actions workflow [`ci.yml`](.github/workflows/ci.yml); latest run on `main` green.
+
+<img src="docs/assets/readme/screen-ci.jpg" alt="GitHub Actions run page of this repo with the job green." width="800" />
+
+<sub>Real GitHub Actions run page of this repo.</sub>
+
+## Known limitations
+
+- Live microphone, VAD barge-in and a live LiveKit room were not run.
+- Level-B input audio is synthetic (Piper), not a human microphone. In the committed Level-B transcript the
+  dialog does not reach a booking: after "at 3 PM" is heard as "at 3 p.m." the agent keeps asking for the time.
+- Vapi / Retell configs are schema-valid but undeployed; not production-hardened.
+
+## Documentation
+
+| Page | What is in it |
+|---|---|
+| [What is actually verified](docs/verification.md) | Capability table, evidence production, privacy |
+| [Run it](docs/running.md) | Level-A, Level-B, local LLM, providers |
+| [Architecture](docs/architecture.md) | Pipeline diagram and limitations |
